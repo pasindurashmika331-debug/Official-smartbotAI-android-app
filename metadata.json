@@ -1,0 +1,6 @@
+{
+  "name": "SmartBot AI",
+  "description": "Native Android app for official-smartbot-ai.lovable.app with offline caching and push notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

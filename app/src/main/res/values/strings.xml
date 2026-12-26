@@ -1,0 +1,93 @@
+<resources>
+    <string name="app_name">SmartBot AI</string>
+    <string name="app_url" translatable="false">https://official-smartbot-ai.lovable.app/</string>
+    <string name="shortcut_notifications_short">Notifications</string>
+    <string name="shortcut_notifications_long">Notification Settings</string>
+    <string name="shortcut_reload_short">Reload</string>
+    <string name="shortcut_reload_long">Reload SmartBot AI</string>
+
+    <string name="channel_alerts_name">SmartBot AI Alerts</string>
+    <string name="channel_alerts_desc">Instant replies, alerts, and notifications from SmartBot AI</string>
+    <string name="channel_updates_name">Smart Reminders</string>
+    <string name="channel_updates_desc">Scheduled check-in reminders and AI assistant updates</string>
+    <string name="channel_status_name">Offline &amp; Sync Status</string>
+    <string name="channel_status_desc">Alerts when connection is restored and cache sync completes</string>
+
+    <string name="offline_banner_cached">Offline mode · Showing saved copy</string>
+    <string name="offline_banner_retry">Retry</string>
+    <string name="offline_title">You\'re offline</string>
+    <string name="offline_subtitle">SmartBot AI hasn\'t been saved for offline viewing yet. Connect to the internet once so the app can cache automatically.</string>
+    <string name="offline_cached_available">A saved snapshot is available to browse offline.</string>
+    <string name="offline_retry_button">Try reconnecting</string>
+    <string name="offline_open_snapshot">Open saved snapshot</string>
+    <string name="offline_enable_alerts">Get notified when back online</string>
+    <string name="offline_illustration_desc">Friendly AI assistant waiting for connection</string>
+
+    <string name="ssl_error_title">Secure connection warning</string>
+    <string name="ssl_error_body">The SSL certificate for this page could not be verified. Connection was stopped to protect your data.</string>
+    <string name="ssl_error_retry">Retry</string>
+    <string name="ssl_error_go_home">Back to SmartBot</string>
+
+    <string name="controls_title">SmartBot Controls</string>
+    <string name="controls_subtitle">official-smartbot-ai.lovable.app</string>
+    <string name="controls_open_desc">Open SmartBot controls and notifications</string>
+    <string name="controls_status_online">Connected · Live</string>
+    <string name="controls_status_offline">Offline · Cached Mode</string>
+    <string name="controls_last_synced">Last synced: %1$s</string>
+    <string name="controls_never_synced">Not cached yet</string>
+    <string name="controls_cache_size">Offline cache: %1$s</string>
+
+    <string name="section_quick_nav">Navigation</string>
+    <string name="action_back">Back</string>
+    <string name="action_forward">Forward</string>
+    <string name="action_reload">Reload</string>
+    <string name="action_home">Home</string>
+    <string name="action_share">Share</string>
+    <string name="action_open_browser">Open in browser</string>
+
+    <string name="section_offline">Offline Storage</string>
+    <string name="action_save_offline">Save current page offline</string>
+    <string name="action_save_offline_success">Current page saved for offline access</string>
+    <string name="action_clear_cache">Clear cache</string>
+    <string name="action_clear_cache_done">Offline cache cleared</string>
+
+    <string name="section_notifications">Push Notifications</string>
+    <string name="notif_permission_title">Enable push notifications</string>
+    <string name="notif_permission_body">Get instant alerts when SmartBot AI sends a notification, when you\'re back online, or for scheduled reminders.</string>
+    <string name="notif_permission_allow">Allow notifications</string>
+    <string name="notif_permission_later">Not now</string>
+    <string name="notif_permission_settings">Open system settings</string>
+    <string name="notif_status_enabled">Notifications enabled</string>
+    <string name="notif_status_disabled">Permission required</string>
+
+    <string name="toggle_web_alerts">App &amp; web notifications</string>
+    <string name="toggle_web_alerts_desc">Deliver notifications sent by SmartBot AI</string>
+    <string name="toggle_online_sync">Back-online alerts</string>
+    <string name="toggle_online_sync_desc">Notify when connection returns and syncs</string>
+    <string name="toggle_reminders">Smart check-in reminders</string>
+    <string name="toggle_reminders_desc">Periodic reminders to check in with SmartBot AI</string>
+    <string name="reminder_interval_label">Reminder frequency</string>
+    <string name="interval_6h">Every 6 hours</string>
+    <string name="interval_12h">Every 12 hours</string>
+    <string name="interval_24h">Daily</string>
+    <string name="action_send_test_notif">Send test notification</string>
+    <string name="action_test_notif_sent">Test notification sent</string>
+    <string name="test_notif_title">SmartBot AI is ready</string>
+    <string name="test_notif_body">Push notifications are active and working on this device.</string>
+    <string name="online_notif_title">Back online</string>
+    <string name="online_notif_body">Your connection is restored. SmartBot AI is synced and ready.</string>
+    <string name="reminder_notif_title">SmartBot AI check-in</string>
+    <string name="reminder_notif_body">Need help with anything today? Tap to continue in SmartBot AI.</string>
+
+    <string name="section_notif_history">Recent Notifications</string>
+    <string name="notif_history_empty">No notifications delivered yet. Tap \"Send test notification\" to verify.</string>
+    <string name="action_clear_history">Clear history</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_close">Close</string>
+    <string name="popup_title">Secure Window</string>
+    <string name="loading_app">Opening SmartBot AI…</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed">Unable to start download</string>
+</resources>
