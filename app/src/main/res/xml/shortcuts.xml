@@ -2,23 +2,34 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
-        android:icon="@android:drawable/ic_popup_reminder"
-        android:shortcutId="open_notifications"
-        android:shortcutLongLabel="@string/shortcut_notifications_long"
-        android:shortcutShortLabel="@string/shortcut_notifications_short">
+        android:icon="@android:drawable/ic_input_add"
+        android:shortcutId="new_chat"
+        android:shortcutLongLabel="@string/shortcut_new_chat_long"
+        android:shortcutShortLabel="@string/shortcut_new_chat_short">
         <intent
-            android:action="com.aistudio.smartbotai.ACTION_OPEN_CONTROLS"
+            android:action="com.aistudio.smartbotai.ACTION_NEW_CHAT"
             android:targetClass="com.example.MainActivity"
             android:targetPackage="com.aistudio.smartbotai.krtvqp" />
     </shortcut>
     <shortcut
         android:enabled="true"
-        android:icon="@android:drawable/ic_menu_rotate"
-        android:shortcutId="reload_app"
-        android:shortcutLongLabel="@string/shortcut_reload_long"
-        android:shortcutShortLabel="@string/shortcut_reload_short">
+        android:icon="@android:drawable/ic_menu_compass"
+        android:shortcutId="prompt_studio"
+        android:shortcutLongLabel="@string/shortcut_studio_long"
+        android:shortcutShortLabel="@string/shortcut_studio_short">
         <intent
-            android:action="com.aistudio.smartbotai.ACTION_RELOAD"
+            android:action="com.aistudio.smartbotai.ACTION_OPEN_STUDIO"
+            android:targetClass="com.example.MainActivity"
+            android:targetPackage="com.aistudio.smartbotai.krtvqp" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@android:drawable/ic_popup_reminder"
+        android:shortcutId="open_notifications"
+        android:shortcutLongLabel="@string/shortcut_notifications_long"
+        android:shortcutShortLabel="@string/shortcut_notifications_short">
+        <intent
+            android:action="com.aistudio.smartbotai.ACTION_OPEN_SETTINGS"
             android:targetClass="com.example.MainActivity"
             android:targetPackage="com.aistudio.smartbotai.krtvqp" />
     </shortcut>

@@ -91,13 +91,10 @@ object NotificationHelper {
         title: String,
         body: String,
         channelId: String = AppConfig.CHANNEL_ALERTS,
-        source: String = AppConfig.SOURCE_WEB_BRIDGE,
-        targetUrl: String? = AppConfig.APP_URL,
-        forceShowWhenOffline: Boolean = true
+        source: String = AppConfig.SOURCE_REMINDER
     ): Boolean {
         val safeTitle = title.trim().ifEmpty { context.getString(R.string.app_name) }.take(120)
         val safeBody = body.trim().take(500)
-        if (!forceShowWhenOffline && safeBody.isEmpty()) return false
 
         createChannels(context)
 
@@ -107,8 +104,7 @@ object NotificationHelper {
                 title = safeTitle,
                 body = safeBody.ifEmpty { context.getString(R.string.app_name) },
                 source = source,
-                channelId = channelId,
-                targetUrl = targetUrl
+                channelId = channelId
             )
         )
         db.notificationLogDao().trimOldEntries()
@@ -120,9 +116,6 @@ object NotificationHelper {
         val notificationId = nextNotificationId.incrementAndGet()
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            if (!targetUrl.isNullOrBlank()) {
-                data = Uri.parse(targetUrl)
-            }
         }
         val pendingIntent = PendingIntent.getActivity(
             context,

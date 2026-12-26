@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "SmartBot AI"
+rootProject.name = "PR Smartbot AI"
 
 include(":app")

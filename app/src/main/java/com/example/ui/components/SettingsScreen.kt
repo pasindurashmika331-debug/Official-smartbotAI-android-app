@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,19 +19,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DownloadForOffline
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.OpenInBrowser
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -37,22 +36,28 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.UserSettings
 import com.example.data.local.NotificationLogEntity
@@ -63,164 +68,184 @@ import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SmartBotControlsSheet(
-    isOnline: Boolean,
-    canGoBack: Boolean,
-    canGoForward: Boolean,
-    hasNotificationPermission: Boolean,
-    cacheSizeLabel: String,
+fun SettingsScreen(
     settings: UserSettings,
+    hasNotificationPermission: Boolean,
+    conversationCount: Int,
+    messageCount: Int,
     notificationLogs: List<NotificationLogEntity>,
-    onDismiss: () -> Unit,
     onBack: () -> Unit,
-    onForward: () -> Unit,
-    onReload: () -> Unit,
-    onHome: () -> Unit,
-    onShare: () -> Unit,
-    onOpenInBrowser: () -> Unit,
-    onSaveOffline: () -> Unit,
-    onClearCache: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenSystemSettings: () -> Unit,
-    onToggleWebAlerts: (Boolean) -> Unit,
     onToggleOnlineSyncAlerts: (Boolean) -> Unit,
     onToggleReminders: (Boolean) -> Unit,
     onSelectReminderInterval: (Int) -> Unit,
+    onToggleAutoReadAloud: (Boolean) -> Unit,
     onSendTestNotification: () -> Unit,
-    onClearHistory: () -> Unit
+    onClearAllChats: () -> Unit,
+    onClearNotificationHistory: () -> Unit,
+    userDisplayName: String,
+    userEmail: String,
+    userPhotoUrl: String?,
+    isSyncingCloud: Boolean,
+    onSyncNow: () -> Unit,
+    onSignOut: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val colorScheme = MaterialTheme.colorScheme
+    var showClearConfirm by remember { mutableStateOf(false) }
+    var showSignOutConfirm by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colorScheme.surface,
-        contentColor = colorScheme.onSurface
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(colorScheme.background, colorScheme.surface)
+                )
+            )
+            .navigationBarsPadding()
     ) {
+        TopAppBar(
+            title = { Text(stringResource(R.string.settings_title)) },
+            navigationIcon = {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.testTag("settings_back_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.nav_back_desc)
+                    )
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = colorScheme.background.copy(alpha = 0.92f)
+            ),
+            windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
+        )
+
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Header with live online/offline status
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.controls_title),
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Text(
-                        text = stringResource(R.string.controls_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Surface(
-                    color = if (isOnline) StatusOnline.copy(alpha = 0.14f) else StatusOffline.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(999.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isOnline) Icons.Rounded.CloudDone else Icons.Rounded.CloudOff,
-                            contentDescription = null,
-                            tint = if (isOnline) StatusOnline else StatusOffline,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = if (isOnline) {
-                                stringResource(R.string.controls_status_online)
-                            } else {
-                                stringResource(R.string.controls_status_offline)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (isOnline) StatusOnline else StatusOffline
-                        )
-                    }
-                }
-            }
-
-            // Navigation row
+            // Account & Cloud Sync card
             Surface(
                 color = colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text(
-                        text = stringResource(R.string.section_quick_nav),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                        text = stringResource(R.string.section_account),
+                        style = MaterialTheme.typography.titleMedium
                     )
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        NavActionButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            label = stringResource(R.string.action_back),
-                            enabled = canGoBack,
-                            tag = "nav_back_button",
-                            onClick = { onBack(); onDismiss() }
-                        )
-                        NavActionButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                            label = stringResource(R.string.action_forward),
-                            enabled = canGoForward,
-                            tag = "nav_forward_button",
-                            onClick = { onForward(); onDismiss() }
-                        )
-                        NavActionButton(
-                            icon = Icons.Rounded.Refresh,
-                            label = stringResource(R.string.action_reload),
-                            enabled = true,
-                            tag = "nav_reload_button",
-                            onClick = { onReload(); onDismiss() }
-                        )
-                        NavActionButton(
-                            icon = Icons.Rounded.Home,
-                            label = stringResource(R.string.action_home),
-                            enabled = true,
-                            tag = "nav_home_button",
-                            onClick = { onHome(); onDismiss() }
-                        )
-                        NavActionButton(
-                            icon = Icons.Rounded.Share,
-                            label = stringResource(R.string.action_share),
-                            enabled = true,
-                            tag = "nav_share_button",
-                            onClick = onShare
-                        )
-                        NavActionButton(
-                            icon = Icons.Rounded.OpenInBrowser,
-                            label = stringResource(R.string.action_open_browser),
-                            enabled = true,
-                            tag = "nav_browser_button",
-                            onClick = onOpenInBrowser
-                        )
+                        if (!userPhotoUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = userPhotoUrl,
+                                contentDescription = stringResource(R.string.account_avatar_desc),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                            )
+                        } else {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(colorScheme.primaryContainer)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Person,
+                                    contentDescription = stringResource(R.string.account_avatar_desc),
+                                    tint = colorScheme.primary,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = userDisplayName.ifBlank { stringResource(R.string.account_default_name) },
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (userEmail.isNotBlank()) {
+                                Text(
+                                    text = userEmail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedButton(
+                            onClick = onSyncNow,
+                            enabled = !isSyncingCloud,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("settings_sync_now_button")
+                        ) {
+                            if (isSyncingCloud) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.sync_in_progress), maxLines = 1)
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.CloudSync,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.action_sync_now), maxLines = 1)
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = { showSignOutConfirm = true },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("settings_sign_out_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.action_sign_out), maxLines = 1)
+                        }
                     }
                 }
             }
 
-            // Push Notifications section
+            // Push Notifications card
             Surface(
                 color = colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -234,7 +259,7 @@ fun SmartBotControlsSheet(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
                                 imageVector = if (hasNotificationPermission) {
@@ -265,14 +290,14 @@ fun SmartBotControlsSheet(
                         if (!hasNotificationPermission) {
                             TextButton(
                                 onClick = onRequestNotificationPermission,
-                                modifier = Modifier.testTag("grant_notif_permission_button")
+                                modifier = Modifier.testTag("settings_grant_notif_button")
                             ) {
                                 Text(stringResource(R.string.notif_permission_allow))
                             }
                         } else {
                             IconButton(
                                 onClick = onOpenSystemSettings,
-                                modifier = Modifier.testTag("open_notif_settings_button")
+                                modifier = Modifier.testTag("settings_system_notif_button")
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Settings,
@@ -282,72 +307,62 @@ fun SmartBotControlsSheet(
                         }
                     }
 
-                    HorizontalDivider(color = colorScheme.outline.copy(alpha = 0.4f))
+                    HorizontalDivider(color = colorScheme.outline.copy(alpha = 0.35f))
 
-                    ToggleRow(
-                        title = stringResource(R.string.toggle_web_alerts),
-                        subtitle = stringResource(R.string.toggle_web_alerts_desc),
-                        checked = settings.webAlertsEnabled,
-                        tag = "toggle_web_alerts",
-                        onCheckedChange = onToggleWebAlerts
-                    )
-
-                    ToggleRow(
+                    SettingSwitchRow(
                         title = stringResource(R.string.toggle_online_sync),
                         subtitle = stringResource(R.string.toggle_online_sync_desc),
                         checked = settings.onlineSyncAlertsEnabled,
-                        tag = "toggle_online_sync",
+                        tag = "settings_toggle_sync",
                         onCheckedChange = onToggleOnlineSyncAlerts
                     )
 
-                    ToggleRow(
+                    SettingSwitchRow(
                         title = stringResource(R.string.toggle_reminders),
                         subtitle = stringResource(R.string.toggle_reminders_desc),
                         checked = settings.remindersEnabled,
-                        tag = "toggle_reminders",
+                        tag = "settings_toggle_reminders",
                         onCheckedChange = onToggleReminders
                     )
 
                     if (settings.remindersEnabled) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = stringResource(R.string.reminder_interval_label),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colorScheme.onSurfaceVariant
                             )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                val options = listOf(
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(
                                     6 to stringResource(R.string.interval_6h),
                                     12 to stringResource(R.string.interval_12h),
                                     24 to stringResource(R.string.interval_24h)
-                                )
-                                options.forEach { (hours, label) ->
+                                ).forEach { (hours, label) ->
                                     FilterChip(
                                         selected = settings.reminderIntervalHours == hours,
                                         onClick = { onSelectReminderInterval(hours) },
-                                        label = {
-                                            Text(
-                                                text = label,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1
-                                            )
-                                        },
-                                        modifier = Modifier.testTag("interval_chip_$hours")
+                                        label = { Text(label) },
+                                        modifier = Modifier.testTag("settings_interval_$hours")
                                     )
                                 }
                             }
                         }
                     }
 
+                    SettingSwitchRow(
+                        title = stringResource(R.string.toggle_auto_tts),
+                        subtitle = stringResource(R.string.toggle_auto_tts_desc),
+                        checked = settings.autoReadAloud,
+                        tag = "settings_toggle_tts",
+                        onCheckedChange = onToggleAutoReadAloud
+                    )
+
                     Button(
                         onClick = onSendTestNotification,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .testTag("send_test_notification_button"),
+                            .testTag("settings_test_notif_button"),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
@@ -361,10 +376,10 @@ fun SmartBotControlsSheet(
                 }
             }
 
-            // Offline Storage section
+            // Offline Chat History card
             Surface(
                 color = colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -375,72 +390,35 @@ fun SmartBotControlsSheet(
                         text = stringResource(R.string.section_offline),
                         style = MaterialTheme.typography.titleMedium
                     )
-                    val syncedLabel = if (settings.lastSyncedAtMillis > 0L) {
-                        val formatted = DateFormat.getDateTimeInstance(
-                            DateFormat.SHORT,
-                            DateFormat.SHORT
-                        ).format(Date(settings.lastSyncedAtMillis))
-                        stringResource(R.string.controls_last_synced, formatted)
-                    } else {
-                        stringResource(R.string.controls_never_synced)
-                    }
                     Text(
-                        text = "$syncedLabel · ${stringResource(R.string.controls_cache_size, cacheSizeLabel)}",
+                        text = stringResource(R.string.offline_stats, conversationCount, messageCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = colorScheme.onSurfaceVariant
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    OutlinedButton(
+                        onClick = { showClearConfirm = true },
+                        enabled = conversationCount > 0,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("settings_clear_chats_button")
                     ) {
-                        OutlinedButton(
-                            onClick = onSaveOffline,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("save_offline_button"),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.DownloadForOffline,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.action_save_offline),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = onClearCache,
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("clear_cache_button"),
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.DeleteOutline,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.action_clear_cache),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.action_clear_all_chats))
                     }
                 }
             }
 
-            // Recent Notification History (Room-backed)
+            // Recent Notifications card
             Surface(
                 color = colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -458,8 +436,8 @@ fun SmartBotControlsSheet(
                         )
                         if (notificationLogs.isNotEmpty()) {
                             TextButton(
-                                onClick = onClearHistory,
-                                modifier = Modifier.testTag("clear_notif_history_button")
+                                onClick = onClearNotificationHistory,
+                                modifier = Modifier.testTag("settings_clear_notif_history")
                             ) {
                                 Text(stringResource(R.string.action_clear_history))
                             }
@@ -473,7 +451,7 @@ fun SmartBotControlsSheet(
                             color = colorScheme.onSurfaceVariant
                         )
                     } else {
-                        notificationLogs.take(5).forEachIndexed { index, item ->
+                        notificationLogs.take(8).forEachIndexed { index, entry ->
                             if (index > 0) {
                                 HorizontalDivider(color = colorScheme.outline.copy(alpha = 0.25f))
                             }
@@ -486,36 +464,34 @@ fun SmartBotControlsSheet(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .padding(top = 5.dp)
+                                        .padding(top = 6.dp)
                                         .size(8.dp)
                                         .clip(CircleShape)
                                         .background(colorScheme.primary)
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = item.title,
+                                        text = entry.title,
                                         style = MaterialTheme.typography.titleSmall,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = item.body,
+                                        text = entry.body,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colorScheme.onSurfaceVariant,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                val timeText = DateFormat.getTimeInstance(DateFormat.SHORT)
-                                    .format(Date(item.createdAt))
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
-                                        text = timeText,
+                                        text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(entry.createdAt)),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        text = item.source,
+                                        text = entry.source,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colorScheme.primary
                                     )
@@ -525,33 +501,62 @@ fun SmartBotControlsSheet(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
-}
 
-@Composable
-private fun NavActionButton(
-    icon: ImageVector,
-    label: String,
-    enabled: Boolean,
-    tag: String,
-    onClick: () -> Unit
-) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.testTag(tag)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            modifier = Modifier.size(22.dp)
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text(stringResource(R.string.clear_chats_confirm_title)) },
+            text = { Text(stringResource(R.string.clear_chats_confirm_body)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showClearConfirm = false
+                        onClearAllChats()
+                    },
+                    modifier = Modifier.testTag("confirm_clear_chats_button")
+                ) {
+                    Text(stringResource(R.string.dialog_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            }
+        )
+    }
+
+    if (showSignOutConfirm) {
+        AlertDialog(
+            onDismissRequest = { showSignOutConfirm = false },
+            title = { Text(stringResource(R.string.sign_out_confirm_title)) },
+            text = { Text(stringResource(R.string.sign_out_confirm_body)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showSignOutConfirm = false
+                        onSignOut()
+                    },
+                    modifier = Modifier.testTag("confirm_sign_out_button")
+                ) {
+                    Text(stringResource(R.string.action_sign_out))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignOutConfirm = false }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            }
         )
     }
 }
 
 @Composable
-private fun ToggleRow(
+private fun SettingSwitchRow(
     title: String,
     subtitle: String,
     checked: Boolean,
@@ -564,10 +569,7 @@ private fun ToggleRow(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall
-            )
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,

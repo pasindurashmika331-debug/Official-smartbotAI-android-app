@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile stored privately under the user's UID.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address from Google Sign-In."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile photo URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable account profile creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile sync timestamp."
+        }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CloudConversation": {
+      "title": "CloudConversation",
+      "description": "User-owned conversation synced to the cloud for backup across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this conversation."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short conversation title."
+        },
+        "preview": {
+          "type": "string",
+          "description": "Latest message preview snippet."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the conversation is pinned."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of messages synced for this conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable conversation creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last conversation update timestamp."
+        }
+      },
+      "required": ["userId", "title", "preview", "pinned", "messageCount", "createdAt", "updatedAt"]
+    },
+    "CloudMessage": {
+      "title": "CloudMessage",
+      "description": "Single message belonging to a user-owned cloud conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this message."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain text message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable message creation timestamp."
+        }
+      },
+      "required": ["userId", "role", "text", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "databases": [
+      {
+        "databaseId": "ai-studio-android-smartbot-425ed716-9347-4c3c-b06d-2c30c317305a",
+        "collections": {
+          "/users/{userId}": {
+            "schema": "UserProfile",
+            "description": "Private user profile documents isolated per authenticated UID."
+          },
+          "/users/{userId}/conversations/{conversationId}": {
+            "schema": "CloudConversation",
+            "description": "Private cloud-synced conversation metadata owned by userId."
+          },
+          "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+            "schema": "CloudMessage",
+            "description": "Private cloud-synced chat messages owned by userId."
+          }
+        }
+      }
+    ]
+  }
+}

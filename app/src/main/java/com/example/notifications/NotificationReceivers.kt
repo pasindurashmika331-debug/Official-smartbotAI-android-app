@@ -25,8 +25,7 @@ class NotificationReceiver : BroadcastReceiver() {
                         title = appContext.getString(R.string.reminder_notif_title),
                         body = appContext.getString(R.string.reminder_notif_body),
                         channelId = AppConfig.CHANNEL_UPDATES,
-                        source = AppConfig.SOURCE_REMINDER,
-                        targetUrl = AppConfig.APP_URL
+                        source = AppConfig.SOURCE_REMINDER
                     )
                 }
             } finally {

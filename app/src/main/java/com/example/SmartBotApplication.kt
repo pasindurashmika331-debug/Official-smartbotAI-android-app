@@ -1,8 +1,10 @@
 package com.example
 
 import android.app.Application
+import com.example.ai.PrSmartbotAiRepository
 import com.example.data.AppPreferences
 import com.example.data.local.SmartBotDatabase
+import com.example.data.remote.CloudSyncRepository
 import com.example.network.NetworkMonitor
 import com.example.notifications.NotificationHelper
 import com.example.notifications.ReminderScheduler
@@ -14,8 +16,12 @@ import kotlinx.coroutines.launch
 class AppContainer(application: Application) {
     val preferences = AppPreferences(application)
     val database = SmartBotDatabase.getInstance(application)
+    val conversationDao = database.conversationDao()
+    val chatMessageDao = database.chatMessageDao()
     val notificationLogDao = database.notificationLogDao()
     val networkMonitor = NetworkMonitor(application)
+    val aiRepository = PrSmartbotAiRepository()
+    val cloudSyncRepository = CloudSyncRepository(application)
 }
 
 class SmartBotApplication : Application() {
@@ -26,7 +32,6 @@ class SmartBotApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        ensureWebViewCacheDirectories()
         NotificationHelper.createChannels(this)
         container = AppContainer(this)
         container.networkMonitor.start()
@@ -36,14 +41,6 @@ class SmartBotApplication : Application() {
             if (settings.remindersEnabled) {
                 ReminderScheduler.schedule(this@SmartBotApplication, settings.reminderIntervalHours)
             }
-        }
-    }
-
-    private fun ensureWebViewCacheDirectories() {
-        runCatching {
-            val codeCacheBase = java.io.File(cacheDir, "WebView/Default/HTTP Cache/Code Cache")
-            java.io.File(codeCacheBase, "js").mkdirs()
-            java.io.File(codeCacheBase, "wasm").mkdirs()
         }
     }
 }
