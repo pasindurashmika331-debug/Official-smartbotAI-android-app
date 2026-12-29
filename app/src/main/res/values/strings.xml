@@ -152,4 +152,5 @@
     <string name="sync_offline">You\'re offline. Chats will sync when you reconnect.</string>
     <string name="sync_failed">Cloud sync failed. Please try again later.</string>
     <string name="cloud_restored_msg">Restored %1$d saved chats from your account</string>
+    <string name="splash_opening">Opening PR Smartbot AI…</string>
 </resources>
