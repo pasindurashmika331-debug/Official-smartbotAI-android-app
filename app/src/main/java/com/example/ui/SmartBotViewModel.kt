@@ -539,9 +539,20 @@ class SmartBotViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "AI reply failed", e)
-                val userMessage = e.localizedMessage?.takeIf { msg ->
-                    msg.isNotBlank() && !msg.contains("gemini", ignoreCase = true)
-                } ?: application.getString(R.string.msg_error_generic)
+                val rawMessage = e.localizedMessage.orEmpty()
+                val userMessage = when {
+                    rawMessage.contains("app check", ignoreCase = true) ||
+                        rawMessage.contains("attestation", ignoreCase = true) ||
+                        rawMessage.contains("recaptcha", ignoreCase = true) -> {
+                        application.getString(R.string.msg_error_verification)
+                    }
+                    rawMessage.isBlank() ||
+                        rawMessage.contains("gemini", ignoreCase = true) ||
+                        rawMessage.contains("firebase", ignoreCase = true) -> {
+                        application.getString(R.string.msg_error_generic)
+                    }
+                    else -> rawMessage
+                }
                 _uiState.update {
                     it.copy(
                         isGenerating = false,

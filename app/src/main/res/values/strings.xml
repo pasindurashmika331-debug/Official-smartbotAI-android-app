@@ -60,6 +60,7 @@
     <string name="msg_error_timeout">The request timed out. Please check your connection and try again.</string>
     <string name="msg_error_empty">No response was returned. Please try rephrasing your question.</string>
     <string name="msg_error_generic">Something went wrong while contacting the service. Please try again.</string>
+    <string name="msg_error_verification">Device verification failed. Please check your date, time, and internet connection, and make sure you are running the latest version of PR Smartbot AI.</string>
 
     <string name="studio_title">Prompt Studio</string>
     <string name="studio_subtitle">Ready-to-use starters to get faster, sharper results.</string>
